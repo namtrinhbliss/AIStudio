@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { ImageGenerator } from './components/ImageGenerator';
 import { ImageEditor } from './components/ImageEditor';
@@ -35,11 +34,13 @@ const App: React.FC = () => {
 
     // AI Configuration State
     const [aiModel, setAiModel] = useState<string>('gemini-2.5-flash-image');
+    // Custom API Key Management
+    const [useCustomKey, setUseCustomKey] = useState<boolean>(false);
     const [customApiKey, setCustomApiKey] = useState<string>('');
 
     const getAIConfig = (): AIConfig => ({
-        apiKey: customApiKey || undefined,
-        model: aiModel
+        model: aiModel,
+        apiKey: useCustomKey && customApiKey ? customApiKey : null
     });
 
     // Effect to apply Dark Mode class to HTML tag
@@ -123,7 +124,6 @@ const App: React.FC = () => {
     };
 
     const handleEditImage = async (data: EditImageData) => {
-        // Validation: In Studio mode, need standard inputs. In Poster mode, need at least a product image (acts as base).
         if (!data.baseImage && !data.productImage) {
             setError('Vui lòng tải lên ảnh để xử lý.');
             return;
@@ -134,7 +134,6 @@ const App: React.FC = () => {
         setError(null);
         setGeneratedImages([]); 
         
-        // Determine Mode for Logic
         const isPosterMode = activeTab === 'poster';
         
         setLoadingMessage(
@@ -152,18 +151,12 @@ const App: React.FC = () => {
                 };
             };
 
-            // Handling Poster Mode: 
-            // If we are in Poster Mode, the user uploaded a "Main Image" into the productImage slot.
-            // We need to convert this to a Base64 string and pass it as 'baseImage' to the service
-            // so the service treats it as a refinement/composition task on an existing image.
             let effectiveBaseImage = data.baseImage;
             let effectiveProductPart = await processFile(data.productImage);
 
             if (isPosterMode && data.productImage && !effectiveBaseImage) {
                  const base64Main = await fileToBase64(data.productImage);
                  effectiveBaseImage = `data:${data.productImage.type};base64,${base64Main}`;
-                 // We can clear effectiveProductPart or keep it as reference, 
-                 // but for Poster mode, the baseImage is the canvas.
             }
 
             const [characterPart, contextPart, designRefPart, posterRefPart] = await Promise.all([
@@ -204,7 +197,6 @@ const App: React.FC = () => {
 
     const handleSelectImage = (src: string) => {
         setSelectedImage(src);
-        // Switch to Edit tab to show the refinement UI
         setActiveTab('edit'); 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -218,11 +210,9 @@ const App: React.FC = () => {
     return (
         <div className="min-h-screen transition-colors duration-300 bg-gray-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans">
             
-            {/* Navbar */}
             <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 transition-colors duration-300">
                 <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center h-20">
-                        {/* Branding */}
                         <a 
                             href="https://tuanlamviec4h.com/checkvar" 
                             target="_blank" 
@@ -244,7 +234,6 @@ const App: React.FC = () => {
                             </div>
                         </a>
 
-                        {/* Theme Toggle */}
                         <button
                             onClick={() => setIsDarkMode(!isDarkMode)}
                             className="p-2.5 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-yellow-400 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -256,14 +245,15 @@ const App: React.FC = () => {
                 </div>
             </nav>
 
-            {/* Main Content */}
             <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8">
                 
                 <SettingsBar 
                     model={aiModel} 
-                    onModelChange={setAiModel} 
-                    customApiKey={customApiKey} 
-                    onApiKeyChange={setCustomApiKey} 
+                    onModelChange={setAiModel}
+                    useCustomKey={useCustomKey}
+                    setUseCustomKey={setUseCustomKey}
+                    customApiKey={customApiKey}
+                    setCustomApiKey={setCustomApiKey}
                 />
 
                 <div className="flex flex-col gap-8">

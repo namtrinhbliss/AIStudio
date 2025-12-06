@@ -1,10 +1,9 @@
-
 export type AspectRatio = "1:1" | "16:9" | "9:16" | "4:3" | "3:4";
 export type ImageQuality = "Standard" | "4K" | "8K Ultra";
 
 export interface AIConfig {
-    apiKey?: string;
     model: string;
+    apiKey?: string | null;
 }
 
 export interface GenerateImageData {

@@ -1,13 +1,13 @@
-
 import { GoogleGenAI, Modality, Type, Schema } from "@google/genai";
 import type { AspectRatio, ImageQuality, AIConfig } from '../types';
 import { fileToBase64 } from '../utils/fileUtils';
 
 // Helper to initialize AI with specific config
-const getAIClient = (apiKey?: string) => {
-    const key = apiKey || process.env.API_KEY;
+const getAIClient = (aiConfig?: AIConfig) => {
+    // Ưu tiên Key người dùng nhập, nếu không có thì dùng Key của Server
+    const key = aiConfig?.apiKey || process.env.API_KEY;
     if (!key) {
-        throw new Error("Vui lòng nhập API Key trong phần Cấu hình hoặc thiết lập biến môi trường API_KEY.");
+        throw new Error("Vui lòng nhập API Key hoặc thiết lập biến môi trường API_KEY.");
     }
     return new GoogleGenAI({ apiKey: key });
 };
@@ -20,7 +20,7 @@ export const generateImage = async (
     faceConsistency?: boolean,
     aiConfig?: AIConfig
 ): Promise<string> => {
-    const ai = getAIClient(aiConfig?.apiKey);
+    const ai = getAIClient(aiConfig);
     const modelName = aiConfig?.model || 'gemini-2.5-flash-image';
 
     try {
@@ -154,7 +154,7 @@ export const editImage = async (
     aiConfig?: AIConfig,
     posterReferenceImage: ImageInput | null = null
 ): Promise<string[]> => {
-    const ai = getAIClient(aiConfig?.apiKey);
+    const ai = getAIClient(aiConfig);
     const modelName = aiConfig?.model || 'gemini-2.5-flash-image';
 
     try {
@@ -249,7 +249,7 @@ export const editImage = async (
 };
 
 export const extractProductFromImage = async (file: File, aiConfig?: AIConfig): Promise<string> => {
-    const ai = getAIClient(aiConfig?.apiKey);
+    const ai = getAIClient(aiConfig);
     const modelName = aiConfig?.model || 'gemini-2.5-flash-image';
     
     try {
@@ -279,7 +279,7 @@ export const extractProductFromImage = async (file: File, aiConfig?: AIConfig): 
 };
 
 export const analyzeProductImage = async (file: File, aiConfig?: AIConfig): Promise<string> => {
-    const ai = getAIClient(aiConfig?.apiKey);
+    const ai = getAIClient(aiConfig);
 
     try {
         const base64 = await fileToBase64(file);
@@ -317,7 +317,7 @@ export const analyzeProductImage = async (file: File, aiConfig?: AIConfig): Prom
 };
 
 export const analyzePosterStyle = async (file: File, aiConfig?: AIConfig): Promise<string> => {
-    const ai = getAIClient(aiConfig?.apiKey);
+    const ai = getAIClient(aiConfig);
 
     try {
         const base64 = await fileToBase64(file);
@@ -354,7 +354,7 @@ export const generatePromptIdeas = async (
     characterFile: File | null,
     aiConfig?: AIConfig
 ): Promise<string[]> => {
-    const ai = getAIClient(aiConfig?.apiKey);
+    const ai = getAIClient(aiConfig);
 
     try {
         const parts: any[] = [];
